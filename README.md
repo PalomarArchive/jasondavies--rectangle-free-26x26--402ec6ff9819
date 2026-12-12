@@ -2,7 +2,7 @@
 
 **Jason Davies** · [jason@jasondavies.com](mailto:jason@jasondavies.com) · 12 December 2026
 
-[Paper (PDF)](colouring26.pdf) · [LaTeX source](colouring26.tex) · [Grid (text)](colouring26.txt) · [Figure (SVG)](grid26.svg) · [Lean proof](Colouring26.lean)
+[Hexagon 2612.01409](https://hexagonmath.org/2612.01409) · [Paper (PDF)](colouring26.pdf) · [LaTeX source](colouring26.tex) · [Grid (text)](colouring26.txt) · [Figure (SVG)](grid26.svg) · [Lean proof](Colouring26.lean)
 
 The grid uses five colours and has **no monochromatic rectangle**. Equivalently,
 it gives an edge-colouring of the complete bipartite graph $K_{26,26}$ with
@@ -51,8 +51,7 @@ Run `make check` for all three checks.
 
 The [LaTeX source](colouring26.tex) includes the full grid, both vector
 figures and the references. Run `pdflatex colouring26.tex` twice to build
-the paper from this file alone. For [Hexagon](https://hexagonmath.org/about),
-upload just `colouring26.tex`.
+the paper from this file alone.
 
 `make paper` builds the PDF and regenerates the separate SVG from
 `colouring26.txt` using the paper’s palette. Run `make check-paper` to
