@@ -4,39 +4,136 @@
 \usepackage{amsmath,amssymb,mathpazo,tgheros}
 \usepackage[table]{xcolor}
 \usepackage{booktabs,microtype}
-\usepackage[colorlinks=true,urlcolor=teal,pdftitle={A Rectangle-Free Five-Colouring of the 26 \texttimes{} 26 Grid}]{hyperref}
-\definecolor{ink}{HTML}{172F46}
+\usepackage{hyperref}
+% Keep local rebuilds independent of the build time.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+% Supply Unicode equivalents for the large delimiters in the formula.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\definecolor{ink}{HTML}{142C41}
 \definecolor{accent}{HTML}{006760}
+\definecolor{muted}{HTML}{476378}
 \definecolor{pale}{HTML}{EDF4F5}
-\definecolor{cell0}{HTML}{CFE6FD}
-\definecolor{cell1}{HTML}{FDCFAC}
-\definecolor{cell2}{HTML}{A9DECC}
-\definecolor{cell3}{HTML}{E2D5F6}
-\definecolor{cell4}{HTML}{FAE593}
+\definecolor{cell0}{HTML}{215387}
+\definecolor{cell1}{HTML}{FF896C}
+\definecolor{cell2}{HTML}{54C9B2}
+\definecolor{cell3}{HTML}{794A93}
+\definecolor{cell4}{HTML}{FFD158}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,
+  pdftitle={A Rectangle-Free Five-Colouring of the 26 \texttimes{} 26 Grid},
+  pdfsubject={A construction with cyclic blocks and a finite proof},
+  pdflang=en-GB}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \pagestyle{empty}
 \newcommand{\heading}[1]{\par\vspace{4pt}{\color{accent}\sffamily\bfseries\large #1}\par}
-\newcommand{\folio}[1]{{\small\sffamily\color{accent} DISCRETE MATHEMATICS\hfill #1\, /\, 2}\par
-\vspace{-6pt}\textcolor{accent}{\rule{\linewidth}{.6pt}}\par}
-\newcommand{\gridrow}[1]{\expandafter\gridcell#1X\par\nointerlineskip}
+\newcommand{\folio}[1]{%
+  {\small\sffamily\color{accent}\textls[85]{#1}\hfill \thepage\,/\,3}\par
+  \vspace{-6pt}\textcolor{accent}{\rule{\linewidth}{.6pt}}\par}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{19}{23}\selectfont #1\par}}
+\newcommand{\caplabel}[1]{{\sffamily\bfseries\color{accent}#1.}\enspace}
+\newcommand{\refa}{\hyperlink{liu}{[1]}}
+\newcommand{\refb}{\hyperlink{ddr}{[2]}}
+% Each tile has a text label. White type is used on the two dark colours.
+\newcommand{\tile}[2]{\begingroup\setlength{\fboxsep}{0pt}%
+  \colorbox{cell#1}{\makebox[#2][c]{%
+    \ifnum#1=0\color{white}\else\ifnum#1=3\color{white}\else\color{ink}\fi\fi
+    \rule[-\dimexpr(#2-\ht\strutbox+\dp\strutbox)/2\relax]{0pt}{#2}%
+    \sffamily #1}}\endgroup}
+\newcommand{\key}[2]{{\sffamily\small\bfseries\tile{#1}{15pt}}\hspace{5pt}#2 cells}
+% Read the certificate directly. A wider gap after every fourth position
+% separates the cycles on each axis. The two short cycles end the grid.
+\newlength{\side}\setlength{\side}{15.1pt}
+\newcommand{\gapafter}[1]{\ifnum#1=26 0pt\else
+    \ifnum\numexpr#1/4*4\relax=#1 3.4pt\else .75pt\fi\fi}
+\newcount\gridx
+\newcount\gridy
+\newread\certificate
+\newcommand{\axisnum}[1]{\makebox[\side][c]{%
+    \color{muted}\sffamily\scriptsize\number#1}}
 \def\gridcell#1{\ifx#1X\let\next\relax\else
-\colorbox{cell#1}{\makebox[14.4pt][c]{\rule[-3.8pt]{0pt}{14.4pt}\sffamily\footnotesize #1}}\let\next\gridcell\fi\next}
+  \tile{#1}{\side}\advance\gridx by 1\hskip\gapafter{\gridx}%
+  \let\next\gridcell\fi\next}
+\newcommand{\fullgrid}{\begingroup\footnotesize
+  \IfFileExists{colouring26.txt}{}{\PackageError{colouring26}{Missing colouring26.txt}{}}%
+  \openin\certificate=colouring26.txt\relax
+  \vbox{\offinterlineskip\hbox{\hskip\side\kern1.5pt\gridx=0
+    \loop\axisnum{\gridx}\advance\gridx by 1\hskip\gapafter{\gridx}%
+    \ifnum\gridx<26\repeat}\kern4pt
+    \gridy=0 \endlinechar=-1
+    \loop\read\certificate to \lineofcells
+      \hbox{\axisnum{\gridy}\kern1.5pt\gridx=0\expandafter\gridcell\lineofcells X}%
+      \advance\gridy by 1\vskip\gapafter{\gridy}%
+    \ifnum\gridy<26\repeat}%
+  \closein\certificate\endgroup}
+\newcommand{\sample}[1]{\hbox{\gridx=0\expandafter\gridcell#1X}\kern.5pt}
+
+% Figure 2 uses a tint for multiplicity one and full colour for two.
+\def\countcell#1{\ifx#1X\let\next\relax\else
+  \ifcase#1\def\shade{pale}\color{muted}\or
+    \edef\shade{cell\shadeindex!38}\color{ink}\or
+    \edef\shade{cell\shadeindex}\color{ink}%
+    \ifnum\shadeindex=0\color{white}\fi\ifnum\shadeindex=3\color{white}\fi
+  \fi
+  \colorbox{\shade}{\makebox[12.4pt]{\rule[-3pt]{0pt}{12.4pt}#1}}%
+  \kern.7pt\let\next\countcell\fi\next}
+\newcommand{\countrow}[1]{\hbox{\countcell#1X}\kern.7pt}
+\newcommand{\pattern}[7]{\begin{minipage}[c]{.17\linewidth}\centering
+    $A_{#1}$\par\vspace{4pt}
+    \sffamily\footnotesize\def\shadeindex{#1}\setlength{\fboxsep}{0pt}%
+    \vbox{\offinterlineskip
+      \countrow{#2}\countrow{#3}\countrow{#4}%
+      \countrow{#5}\countrow{#6}\countrow{#7}}%
+  \end{minipage}}
+
 \begin{document}
 \color{ink}
-\folio{1}
+\pdfbookmark[1]{The colouring}{grid}
+\folio{BIPARTITE RAMSEY NUMBERS}
 {\sffamily\bfseries\fontsize{18.5}{23}\selectfont
-A Rectangle-Free Five-Colouring of the $26\times26$ Grid\par}
-\textbf{Theorem.} There is a colouring of the cells of a $26\times26$ grid with five colours in which no two distinct rows and two distinct columns have all four intersections the same colour. Equivalently, $K_{26,26}$ admits a five-edge-colouring without a monochromatic $C_4$.
+A Rectangle-Free Five-Colouring of the 26\,\texttimes\,26 Grid\par}
 
-\heading{Construction}
-On each axis use six groups of four positions and a seventh group of two.
-Write a position as $(i,x)$, where $0\le i\le 6$ and $0\le x<n_i$ with
-$(n_0,\ldots,n_6)=(4,4,4,4,4,4,2)$. Let $W_{ij}$ be the word at row $i$ and column $j$ of the following table. Index each word from zero.
-\begin{center}
-\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{9pt}
+\textbf{Theorem.} The cells of a $26\times26$ grid can be coloured with five colours so that
+no two distinct rows and two distinct columns meet in four cells of the same colour.
+
+Figure~1 answers the $26\times26$ question studied by Liu, Chew and Heule~\refa.
+A symmetry of order four preserves every colour in both the $24\times24$
+interior and its border.
+
+\vfill
+\noindent\makebox[\linewidth][c]{\fullgrid\hspace*{16.6pt}}\par
+\vspace{4pt}
+{\sffamily\small\hspace*{16pt}\key{0}{132}\hfill\key{1}{132}\hfill%
+\key{2}{138}\hfill\key{3}{136}\hfill\key{4}{138}\hspace*{16pt}\par}
+\vspace{3pt}
+{\small\caplabel{Figure 1}The wider gaps divide each axis into six groups of four and one group of two.
+Within a block, moving down one row shifts the colours one place to the right, with wraparound.\par}
+
+\vfill
+\heading{Consequence for bipartite Ramsey numbers}
+Let $b_5(2)$ be the least $n$ for which every five-colouring of the edges of $K_{n,n}$
+contains a monochromatic $C_4$. With rows and columns as vertices and cells as edges,
+rectangles correspond exactly to $4$-cycles. Thus $b_5(2)\ge27$. Combining this with
+the upper bound of Dybizba\'nski, Dzido and Radziszowski~\refb\ gives
+$\boldsymbol{27\le b_5(2)\le28}$.
+
+\newpage
+\pdfbookmark[1]{Construction and proof}{proof}
+\folio{THE COLOURING}
+\titleline{Construction and proof}
+Index both rows and columns by $(i,x)$, where $0\le i\le 6$ and $0\le x<n_i$,
+in lexicographic order. The group sizes are $(n_0,\ldots,n_6)=(4,4,4,4,4,4,2)$.
+Write $W_{ij}$ for the word in position $(i,j)$ below and number its digits from zero.
+\[
+ F\big((i,x),(j,y)\big)= W_{ij}\big[(y-x)\bmod\gcd(n_i,n_j)\big].
+\]
+\noindent\begin{minipage}[c]{.66\linewidth}\centering
+\renewcommand{\arraystretch}{1.14}\setlength{\tabcolsep}{8.5pt}
 \rowcolors{2}{pale}{white}
-\begin{tabular}{c|ccccccc}
+\begin{tabular}{cccccccc}
 \toprule
 $i\backslash j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\
 \midrule
@@ -49,84 +146,49 @@ $i\backslash j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\
 6 & 20 & 14 & 03 & 12 & 13 & 04 & 42\\
 \bottomrule
 \end{tabular}
-\end{center}
-Colour the entry in row $(i,x)$ and column $(j,y)$ by
-\[
-   F\big((i,x),(j,y)\big) = W_{ij}\big[(y-x)\bmod \gcd(n_i,n_j)\big].
-\]
-For example, the upper-left block has rows 3441, 1344, 4134 and 4413.
-Advancing every position by one in its own group on both axes preserves the colour. This permutation has order four.
+\end{minipage}\hfill
+\begin{minipage}[c]{.305\linewidth}\centering\small
+\setlength{\side}{17pt}
+\makebox[.53\linewidth]{$W_{00}=3441$}\hspace{7pt}%
+\makebox[.36\linewidth]{$W_{06}=04$}\par\vspace{4pt}
+\makebox[.53\linewidth]{\vbox{\offinterlineskip
+\sample{3441}\sample{1344}\sample{4134}\sample{4413}}}\hspace{7pt}%
+\makebox[.36\linewidth]{\vbox{\offinterlineskip
+\sample{04}\sample{40}\sample{04}\sample{40}}}\par\vspace{3pt}
+\color{muted}The first and last blocks in the top group of rows.
+\end{minipage}
 
-\heading{Verification}
-For each pair of distinct rows $r,s$ and colour $k$, let $m_{rs}(k)$ count the columns $j$ with $F(r,j)=F(s,j)=k$. Counting these values in the table gives
+\vspace{4pt}
+The difference $y-x$ modulo $\gcd(n_i,n_j)$ is unchanged when both positions
+advance by one in their own groups, even at wraparound. This permutation has
+order four. Thus the $36\cdot4+13\cdot2=170$ digits in the table specify all 676 cells.
+
+\heading{Checking the theorem}
+For two distinct rows $r,s$, list the colours in the columns where the rows agree.
+For example, rows 0 and 1 in Figure~1 agree in columns $2,8,14,21$, giving the
+list $(4,1,2,0)$. A repeated colour in such a list gives a monochromatic
+rectangle, and every monochromatic rectangle gives a repetition.
+
+Write $m_{rs}(k)$ for the number of occurrences of colour $k$ in this list.
+The table below counts the $\binom{26}{2}=325$ unordered pairs of rows in the expanded grid.
 \begin{center}
-\setlength{\tabcolsep}{9pt}
+\setlength{\tabcolsep}{11pt}\renewcommand{\arraystretch}{1.09}
 \begin{tabular}{lrrrrr}
 \toprule
 Colour $k$ & 0 & 1 & 2 & 3 & 4\\
 \midrule
-Cells & 132 & 132 & 138 & 136 & 138\\
-Row pairs with $m_{rs}(k)=0$ & 55 & 55 & 25 & 33 & 25\\
-Row pairs with $m_{rs}(k)=1$ & 270 & 270 & 300 & 292 & 300\\
+Pairs with $m_{rs}(k)=0$ & 55 & 55 & 25 & 33 & 25\\
+Pairs with $m_{rs}(k)=1$ & 270 & 270 & 300 & 292 & 300\\
 \bottomrule
 \end{tabular}
 \end{center}
-For every colour these two counts exhaust the $\binom{26}{2}=325$ pairs.
-A monochromatic rectangle would require $m_{rs}(k)\ge 2$, proving the theorem.
-The next page gives the full certificate and a short independent check.\hfill$\square$
+For every colour the two counts sum to 325. This exhausts the pairs,
+so no colour ever repeats.\hfill$\square$
 
-\heading{A limit on extension}
-For each colour, all row and column counts are at least five except for
-two rows and two columns of colour 3 with four entries each. To use one colour
-six times in a new row would require six pairwise disjoint column supports of
-that colour. These would need at least $4+4+4\cdot5=28$ positions in 26 rows.
-Some colour must be used at least six times, so adding a row requires changing the grid.
-The same argument applies to a new column.
-\vfill
-{\small The $26\times26$ question appears in Z.~Liu, L.~Chew and M.~Heule,
-\href{https://arxiv.org/abs/2012.12582}{\emph{Avoiding Monochromatic Rectangles Using Shift Patterns}} (2020).
-The construction leaves the $27\times27$ question undecided.}
-\newpage
-\folio{2}
-{\sffamily\bfseries\fontsize{20}{24}\selectfont The complete grid\par}
-Each digit is one cell. The same digits appear in \texttt{colouring26.txt}, one row per line.
-\begin{center}
-\begingroup
-\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}
-% BEGIN GRID
-\gridrow{34412413143102210243002304}
-\gridrow{13443241114310223024300240}
-\gridrow{41341324311421024302230004}
-\gridrow{44134132431122102430023040}
-\gridrow{41320233024332110042144031}
-\gridrow{24133023302413212004014413}
-\gridrow{32413302430211324200401431}
-\gridrow{13242330243021130420440113}
-\gridrow{11230144400204231342321330}
-\gridrow{31124014240030422134332103}
-\gridrow{23114401024023044213133230}
-\gridrow{12311440002442303421213303}
-\gridrow{02432114013300342402134212}
-\gridrow{30244211301340032240213421}
-\gridrow{43021421330134000224421312}
-\gridrow{24301142133003404022342121}
-\gridrow{02210320421343041134042314}
-\gridrow{10220032342144304113304241}
-\gridrow{21022003134204433411230414}
-\gridrow{22103200213430441341423041}
-\gridrow{00434302221434213013241102}
-\gridrow{30042430422113423301124120}
-\gridrow{43000243142221341330112402}
-\gridrow{04303024214242130133411220}
-\gridrow{20201414030312121313040442}
-\gridrow{02024141303021213131404024}
-% END GRID
-\endgroup
-\end{center}
-
-\heading{A direct check in Python}
-Any rectangle contributes the same digit twice to the list of agreements for its two rows.
-The following checks all row pairs using only the standard library.
+\heading{Reproducing the check}
+The following Python code checks Figure~1 directly. The file \texttt{colouring26.txt}
+stores one row per line without spaces. Running \texttt{construction26.py} reproduces
+these digits from the words.
 \begingroup\small
 \begin{verbatim}
 from itertools import combinations
@@ -140,12 +202,70 @@ for r, s in combinations(rows, 2):
     assert len(matches) == len(set(matches))
 \end{verbatim}
 \endgroup
-The accompanying file \texttt{Colouring26.lean} proves the theorem independently by
-evaluating the row-pair counts in the Lean kernel.
+The independent Lean~4 proof in \texttt{Colouring26.lean} embeds the grid,
+checks all $325\cdot5=1{,}625$ inequalities $m_{rs}(k)\le1$ in the kernel
+and deduces the existence theorem.
 
-\heading{How the table was found}
-The search used $4\times4$ blocks in the $24\times24$ interior. Three colours
-each occupy 120 cells there and two each occupy 108. The search matched
-the counts in each block, solved for the cyclic offsets and then filled
-the last two rows and columns.
+\newpage
+\pdfbookmark[1]{How the colouring was found}{search}
+\folio{THE SEARCH}
+\titleline{How the colouring was found}
+Liu, Chew and Heule~\refa\ explored cyclic shifts in a $24\times24$ interior.
+Which patterns leave room for two more rows and two more columns?
+
+\heading{Counting offsets before choosing them}
+For each interior block, let $A_k(i,j)$ count the occurrences of colour $k$ in the word
+$W_{ij}$. Each occurrence gives four cells, one in every row and column of the block.
+
+\vspace{3pt}
+\pattern{0}{000112}{011021}{012100}{101210}{120101}{210010}\hfill%
+\pattern{1}{112100}{100201}{210011}{021001}{101020}{001112}\hfill%
+\pattern{2}{010211}{111110}{101111}{110021}{211001}{012101}\hfill%
+\pattern{3}{111011}{121100}{100112}{102101}{011111}{110120}\hfill%
+\pattern{4}{211010}{101012}{021110}{110111}{001211}{111101}\par
+\vspace{2pt}
+{\small\caplabel{Figure 2}Block counts for the interior of Figure~1. At each position the five counts
+sum to four. For instance, the word $3441$ in the top left gives $(0,1,0,1,2)$.\par}
+
+Two occurrences of $k$ at opposite offsets would give a rectangle using rows and
+columns two apart. Thus the count is at most two, and a double uses adjacent
+offsets modulo four. Such a double makes the first two rows of its block agree
+once in colour $k$. Another double in the same block row would make them agree
+again. Hence each row of $A_k$ has at most one double, and likewise each column.
+
+Two distinct rows of $A_k$ have dot product at most four. Fix one grid row in the
+first group and compare it with all four rows of the second group. In a block
+column with counts $a,b$, its $a$ cells of colour $k$ each match $b$ rows, giving
+$ab$ agreements. Each pair contributes at most one in colour $k$.
+\heading{Making room for the border}
+Rows receiving colour $k$ in a new column must have disjoint sets of $k$-coloured
+positions in the interior. If each set has size five, at most four fit in 24 columns.
+For sets of size four the limit is six.
+
+In $A_2,A_3,A_4$ every row and column sums to five. In $A_0,A_1$ the sums on
+each axis are $4,4,4,5,5,5$ in some order. This allocates $3\cdot120+2\cdot108=576$
+interior cells. On each new line the five upper bounds sum to $3\cdot4+2\cdot6=24$,
+so each must be attained outside the $2\times2$ corner. In particular, the six rows
+receiving colour~0 in a new column must each have four zeros in the interior.
+Their six sets of zeros partition the 24 interior columns.
+
+The search matched five such matrices, solved for the offsets and filled the border.
+The border also preserved the symmetry. The shorter search in \texttt{search26.py}
+imposes this symmetry from the start and uses a SAT solver to choose the offsets
+and border together.
+\heading{Why this grid stops at 26}
+A new row would need some colour in at least six columns. Each colour appears
+at least five times per column in Figure~1, except for colour~3 in two columns
+where it occurs four times. Six disjoint sets would therefore need at least
+$4+4+4\cdot5=28$ rows. The same argument excludes a new column. A $27\times27$
+solution would have to change the grid.
+\vfill
+\heading{References}
+{\small\raggedright\setlength{\parskip}{4pt}
+\hangindent=1.7em\hypertarget{liu}{[1]}\quad Z.~Liu, L.~Chew and M.~J.~H.~Heule.
+\href{https://arxiv.org/abs/2012.12582}{\emph{Avoiding Monochromatic Rectangles Using Shift Patterns}}.
+\mbox{arXiv:2012.12582} (2020), \S5.1.3.\par
+\hangindent=1.7em\hypertarget{ddr}{[2]}\quad J.~Dybizba\'nski, T.~Dzido and S.~Radziszowski.
+\href{https://arxiv.org/abs/1303.5475}{\emph{On Some Zarankiewicz Numbers and Bipartite Ramsey Numbers for Quadrilateral}}.
+\mbox{arXiv:1303.5475v2} (2014), Theorem~10.\par}
 \end{document}

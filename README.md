@@ -1,12 +1,20 @@
 # A Rectangle-Free Five-Colouring of the 26 × 26 Grid
 
-[Paper (PDF)](colouring26.pdf) · [LaTeX source](colouring26.tex) · [Grid](colouring26.txt) · [Lean proof](Colouring26.lean)
+[Paper (PDF)](colouring26.pdf) · [LaTeX source](colouring26.tex) · [Grid (text)](colouring26.txt) · [Figure (SVG)](grid26.svg) · [Lean proof](Colouring26.lean)
 
 The grid uses five colours and has **no monochromatic rectangle**. Equivalently,
 it gives an edge-colouring of the complete bipartite graph $K_{26,26}$ with
 no monochromatic $C_4$. This answers the 26 × 26 question discussed by
-[Liu, Chew and Heule](https://arxiv.org/abs/2012.12582). The construction
-does not settle the 27 × 27 case.
+[Liu, Chew and Heule](https://arxiv.org/abs/2012.12582). Together with
+[the upper bound of Dybizbański, Dzido and Radziszowski](https://arxiv.org/abs/1303.5475)
+this gives $27 \le b_5(2) \le 28$. The 27 × 27 question remains undecided here.
+
+<p align="center">
+  <a href="colouring26.pdf"><img src="grid26.svg" width="510" alt="The 26 × 26 colouring. Wider gaps separate the six groups of four and the final group of two on each axis."></a>
+</p>
+
+[Figure 1 in the paper](colouring26.pdf) labels each cell with its digit.
+Figure 2 shows the five block-count matrices used in the search.
 
 ## Verify the certificate
 
@@ -32,8 +40,18 @@ lean Colouring26.lean
   `decide +kernel` with Lean's standard library. The file ends with an
   axiom audit. The toolchain is pinned in [lean-toolchain](lean-toolchain).
 
-Run `make check` for all three checks. To rebuild the paper, use
-`make paper` with pdfLaTeX and the TeX packages listed in the source.
+Run `make check` for all three checks.
+
+## Rebuild and check the figures
+
+Run `make paper` with Python 3, pdfLaTeX and the TeX packages listed in
+the source. Figure 1 reads `colouring26.txt` directly. The separate SVG
+uses the same grid and the palette defined in the LaTeX source.
+
+Run `make check-paper` to check the published PDF against the certificate.
+This uses Poppler’s `pdftotext` and `pdftoppm` to check every printed
+digit and the colour on both sides of it. The Python tests also check the
+block examples and all 180 entries of Figure 2 against the grid.
 
 ## Construct or search
 

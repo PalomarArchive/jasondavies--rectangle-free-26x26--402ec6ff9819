@@ -6,6 +6,7 @@ import re
 import unittest
 
 from construction26 import board, WORDS
+from figure26 import svg
 from verify26 import verify
 
 
@@ -24,13 +25,41 @@ class Certificate(unittest.TestCase):
         self.assertEqual([row.replace(',', '') for row in rows], GRID)
 
     def test_paper(self):
-        self.assertEqual(re.findall(r'\\gridrow\{([0-4]+)\}', PAPER), GRID)
+        self.assertIn(r'\openin\certificate=colouring26.txt', PAPER)
+        keys = re.findall(r'\\key\{(\d)\}\{(\d+)\}', PAPER)
+        self.assertEqual(keys, [(k, str(''.join(GRID).count(k))) for k in '01234'])
+        samples = re.findall(r'\\sample\{([0-4]+)\}', PAPER)
+        self.assertEqual(samples, [row[:4] for row in GRID[:4]] + [row[-2:] for row in GRID[:4]])
         table = [line.split('&') for line in PAPER.splitlines()
                  if re.match(r'^[0-6] & ', line)]
         self.assertEqual(len(table), len(WORDS))
         for i, row in enumerate(table):
             self.assertEqual(row[0].strip(), str(i))
             self.assertEqual([w.strip().rstrip('\\') for w in row[1:]], WORDS[i].split())
+
+    def test_block_counts(self):
+        matrices = re.findall(r'\\pattern\{(\d)\}((?:\{[0-2]{6}\}){6})', PAPER)
+        self.assertEqual([k for k, _ in matrices], list('01234'))
+        for k, matrix in matrices:
+            self.assertEqual(re.findall(r'[0-2]{6}', matrix),
+                             [''.join(str(row[j:j+4].count(k)) for j in range(0, 24, 4))
+                              for row in GRID[:24:4]])
+        self.assertEqual([(j, a) for j, (a, b) in enumerate(zip(*GRID[:2])) if a == b],
+                         [(2, '4'), (8, '1'), (14, '2'), (21, '0')])
+
+    def test_border(self):
+        for axis in (GRID, list(zip(*GRID))):
+            for k, inside, border in zip('01234', [108, 108, 120, 120, 120], [6, 6, 4, 4, 4]):
+                counts = [line[:24].count(k) for line in axis[:24]]
+                self.assertEqual(sum(counts), inside)
+                self.assertEqual(sorted(counts), [4]*12 + [5]*12 if k in '01' else [5]*24)
+                for line in axis[24:]:
+                    positions = [i for i, c in enumerate(line[:24]) if c == k]
+                    self.assertEqual(len(positions), border)
+                    self.assertEqual(sum(counts[i] for i in positions), 24 if k in '01' else 20)
+
+    def test_svg(self):
+        self.assertEqual((ROOT / 'grid26.svg').read_text(encoding='utf-8'), svg(GRID))
 
     def test_cyclic_construction(self):
         self.assertEqual(board(), GRID)
