@@ -1,0 +1,151 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=19mm,bottom=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,tgheros}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={A Rectangle-Free Five-Colouring of the 26 \texttimes{} 26 Grid}]{hyperref}
+\definecolor{ink}{HTML}{172F46}
+\definecolor{accent}{HTML}{006760}
+\definecolor{pale}{HTML}{EDF4F5}
+\definecolor{cell0}{HTML}{CFE6FD}
+\definecolor{cell1}{HTML}{FDCFAC}
+\definecolor{cell2}{HTML}{A9DECC}
+\definecolor{cell3}{HTML}{E2D5F6}
+\definecolor{cell4}{HTML}{FAE593}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{empty}
+\newcommand{\heading}[1]{\par\vspace{4pt}{\color{accent}\sffamily\bfseries\large #1}\par}
+\newcommand{\folio}[1]{{\small\sffamily\color{accent} DISCRETE MATHEMATICS\hfill #1\, /\, 2}\par
+\vspace{-6pt}\textcolor{accent}{\rule{\linewidth}{.6pt}}\par}
+\newcommand{\gridrow}[1]{\expandafter\gridcell#1X\par\nointerlineskip}
+\def\gridcell#1{\ifx#1X\let\next\relax\else
+\colorbox{cell#1}{\makebox[14.4pt][c]{\rule[-3.8pt]{0pt}{14.4pt}\sffamily\footnotesize #1}}\let\next\gridcell\fi\next}
+\begin{document}
+\color{ink}
+\folio{1}
+{\sffamily\bfseries\fontsize{18.5}{23}\selectfont
+A Rectangle-Free Five-Colouring of the $26\times26$ Grid\par}
+\textbf{Theorem.} There is a colouring of the cells of a $26\times26$ grid with five colours in which no two distinct rows and two distinct columns have all four intersections the same colour. Equivalently, $K_{26,26}$ admits a five-edge-colouring without a monochromatic $C_4$.
+
+\heading{Construction}
+On each axis use six groups of four positions and a seventh group of two.
+Write a position as $(i,x)$, where $0\le i\le 6$ and $0\le x<n_i$ with
+$(n_0,\ldots,n_6)=(4,4,4,4,4,4,2)$. Let $W_{ij}$ be the word at row $i$ and column $j$ of the following table. Index each word from zero.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{9pt}
+\rowcolors{2}{pale}{white}
+\begin{tabular}{c|ccccccc}
+\toprule
+$i\backslash j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+0 & 3441 & 2413 & 1431 & 0221 & 0243 & 0023 & 04\\
+1 & 4132 & 0233 & 0243 & 3211 & 0042 & 1440 & 31\\
+2 & 1123 & 0144 & 4002 & 0423 & 1342 & 3213 & 30\\
+3 & 0243 & 2114 & 0133 & 0034 & 2402 & 1342 & 12\\
+4 & 0221 & 0320 & 4213 & 4304 & 1134 & 0423 & 14\\
+5 & 0043 & 4302 & 2214 & 3421 & 3013 & 2411 & 02\\
+6 & 20 & 14 & 03 & 12 & 13 & 04 & 42\\
+\bottomrule
+\end{tabular}
+\end{center}
+Colour the entry in row $(i,x)$ and column $(j,y)$ by
+\[
+   F\big((i,x),(j,y)\big) = W_{ij}\big[(y-x)\bmod \gcd(n_i,n_j)\big].
+\]
+For example, the upper-left block has rows 3441, 1344, 4134 and 4413.
+Advancing every position by one in its own group on both axes preserves the colour. This permutation has order four.
+
+\heading{Verification}
+For each pair of distinct rows $r,s$ and colour $k$, let $m_{rs}(k)$ count the columns $j$ with $F(r,j)=F(s,j)=k$. Counting these values in the table gives
+\begin{center}
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Colour $k$ & 0 & 1 & 2 & 3 & 4\\
+\midrule
+Cells & 132 & 132 & 138 & 136 & 138\\
+Row pairs with $m_{rs}(k)=0$ & 55 & 55 & 25 & 33 & 25\\
+Row pairs with $m_{rs}(k)=1$ & 270 & 270 & 300 & 292 & 300\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every colour these two counts exhaust the $\binom{26}{2}=325$ pairs.
+A monochromatic rectangle would require $m_{rs}(k)\ge 2$, proving the theorem.
+The next page gives the full certificate and a short independent check.\hfill$\square$
+
+\heading{A limit on extension}
+For each colour, all row and column counts are at least five except for
+two rows and two columns of colour 3 with four entries each. To use one colour
+six times in a new row would require six pairwise disjoint column supports of
+that colour. These would need at least $4+4+4\cdot5=28$ positions in 26 rows.
+Some colour must be used at least six times, so adding a row requires changing the grid.
+The same argument applies to a new column.
+\vfill
+{\small The $26\times26$ question appears in Z.~Liu, L.~Chew and M.~Heule,
+\href{https://arxiv.org/abs/2012.12582}{\emph{Avoiding Monochromatic Rectangles Using Shift Patterns}} (2020).
+The construction leaves the $27\times27$ question undecided.}
+\newpage
+\folio{2}
+{\sffamily\bfseries\fontsize{20}{24}\selectfont The complete grid\par}
+Each digit is one cell. The same digits appear in \texttt{colouring26.txt}, one row per line.
+\begin{center}
+\begingroup
+\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}
+% BEGIN GRID
+\gridrow{34412413143102210243002304}
+\gridrow{13443241114310223024300240}
+\gridrow{41341324311421024302230004}
+\gridrow{44134132431122102430023040}
+\gridrow{41320233024332110042144031}
+\gridrow{24133023302413212004014413}
+\gridrow{32413302430211324200401431}
+\gridrow{13242330243021130420440113}
+\gridrow{11230144400204231342321330}
+\gridrow{31124014240030422134332103}
+\gridrow{23114401024023044213133230}
+\gridrow{12311440002442303421213303}
+\gridrow{02432114013300342402134212}
+\gridrow{30244211301340032240213421}
+\gridrow{43021421330134000224421312}
+\gridrow{24301142133003404022342121}
+\gridrow{02210320421343041134042314}
+\gridrow{10220032342144304113304241}
+\gridrow{21022003134204433411230414}
+\gridrow{22103200213430441341423041}
+\gridrow{00434302221434213013241102}
+\gridrow{30042430422113423301124120}
+\gridrow{43000243142221341330112402}
+\gridrow{04303024214242130133411220}
+\gridrow{20201414030312121313040442}
+\gridrow{02024141303021213131404024}
+% END GRID
+\endgroup
+\end{center}
+
+\heading{A direct check in Python}
+Any rectangle contributes the same digit twice to the list of agreements for its two rows.
+The following checks all row pairs using only the standard library.
+\begingroup\small
+\begin{verbatim}
+from itertools import combinations
+from pathlib import Path
+
+rows = Path("colouring26.txt").read_text().splitlines()
+assert len(rows) == 26
+assert all(len(r) == 26 and set(r) <= set("01234") for r in rows)
+for r, s in combinations(rows, 2):
+    matches = [x for x, y in zip(r, s) if x == y]
+    assert len(matches) == len(set(matches))
+\end{verbatim}
+\endgroup
+The accompanying file \texttt{Colouring26.lean} proves the theorem independently by
+evaluating the row-pair counts in the Lean kernel.
+
+\heading{How the table was found}
+The search used $4\times4$ blocks in the $24\times24$ interior. Three colours
+each occupy 120 cells there and two each occupy 108. The search matched
+the counts in each block, solved for the cyclic offsets and then filled
+the last two rows and columns.
+\end{document}
