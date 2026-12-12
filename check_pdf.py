@@ -19,8 +19,11 @@ def check_text(pdf, doc, grid):
     meta = {m.get('name'): m.get('content') for m in doc.findall('.//{*}meta')}
     if doc.findtext('.//{*}title') != title or meta.get('Author') != author:
         raise ValueError('Incorrect title or author in PDF metadata')
-    if 'mailto:' + email not in check_output(['pdfinfo', '-url', pdf], encoding='utf-8').split():
+    urls = check_output(['pdfinfo', '-url', pdf], encoding='utf-8').split()
+    if 'mailto:' + email not in urls:
         raise ValueError('Missing author email link')
+    if 'https://github.com/jasondavies/rectangle-free-26x26' not in urls:
+        raise ValueError('Missing companion GitHub repository link')
     text = check_output(['pdftotext', '-raw', pdf, '-'], encoding='utf-8')
     first, proof, last = [' '.join(page.split()) for page in text.strip().split('\f')]
     for item in (title, author, email, '12 December 2026', 'Abstract.'):
