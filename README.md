@@ -16,7 +16,7 @@ this gives $27 \le b_5(2) \le 28$. The 27 × 27 question remains undecided here.
 </p>
 
 [Figure 1 in the paper](colouring26.pdf) labels each cell with its digit.
-The proof uses a symmetry of order four to reduce the 325 pairs of rows
+The paper uses a symmetry of order four to reduce the 325 pairs of rows
 to 85 representatives. Figure 2 shows the five block-count matrices
 used to find the colouring.
 
@@ -42,10 +42,31 @@ lean Colouring26.lean
   For every row pair and every colour it checks that there is at most one
   common column of that colour. The main theorem is
   `Colouring26.exists_five_colouring`. The finite computation uses
-  `decide +kernel` with Lean's standard library. The file ends with an
-  axiom audit. The toolchain is pinned in [lean-toolchain](lean-toolchain).
+  `decide +kernel` with Lean core. The file ends with an axiom audit.
+  The toolchain is pinned in [lean-toolchain](lean-toolchain).
 
 Run `make check` for all three checks.
+
+## Check the Lean statement
+
+[Challenge.lean](Challenge.lean) states the theorem independently of the
+grid. It asks for a function from two `Fin 26` indices to `Fin 5`. If all
+four corner colours agree, the rows or the columns must coincide.
+The single `sorry` marks the statement that Comparator checks against
+[Colouring26.lean](Colouring26.lean). The proof has no placeholders.
+
+On Linux with [Bubblewrap](https://github.com/containers/bubblewrap) installed,
+run the same Lean checks as [GitHub Actions](.github/workflows/lean.yml).
+
+```sh
+lake build
+lake comparator --paranoid
+```
+
+Comparator checks that the statements match and replays the proof with
+Lean and five additional checkers. The [configuration](comparator.json)
+permits only `propext`, `Classical.choice` and `Quot.sound`.
+[Palomar metadata](formalization.yaml) records the scope, sources and review.
 
 ## Rebuild and check the paper
 
@@ -77,3 +98,9 @@ python3 verify26.py candidate.txt
 
 The optional search needs Python 3.10+ and python-sat. No SAT solver is
 needed to check the certificate or the formal proof.
+
+## Licence
+
+The repository is licensed under [Apache 2.0](LICENSE). The paper is also
+available on [Hexagon](https://hexagonmath.org/2612.01409) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

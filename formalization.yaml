@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: A Rectangle-Free Five-Colouring of the 26 × 26 Grid
+  description: >-
+    We give an explicit five-colouring of the 26 × 26 grid in which no two
+    distinct rows and two distinct columns meet in four cells of the same
+    colour. Lean checks the 325 pairs of rows against each of the five
+    colours. For each pair and colour, at most one column has that colour
+    in both rows.
+  authors: [Jason Davies]
+  responsible_maintainers: [Jason Davies]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C55, 05C15]
+
+sources:
+  - title: A Rectangle-Free Five-Colouring of the 26 × 26 Grid
+    authors: [Jason Davies]
+    id: https://hexagonmath.org/2612.01409v1
+    type: paper
+    location: Figure 1 on page 1 and the theorem on page 2
+    relationship: formalizes
+    license: CC-BY-4.0
+    author_endorsement: participated
+    note: >-
+      The paper and Lean proof were developed together using the same
+      colouring. The proof uses only Lean core and was written from scratch.
+  - title: Avoiding Monochromatic Rectangles Using Shift Patterns
+    authors: [Zhenjun Liu, Leroy Chew, Marijn J. H. Heule]
+    id: https://arxiv.org/abs/2012.12582v1
+    type: paper
+    location: Sections 4.3 and 5.1.3
+    relationship: background
+    note: >-
+      Describes the 26 × 26 problem and the cyclic shift method used in the
+      search for the 24 × 24 interior.
+  - title: Rectangle Free Coloring of Grids
+    authors: [Stephen Fenner, William Gasarch, Charles Glover, Semmy Purewal]
+    id: https://arxiv.org/abs/1005.3750v2
+    type: paper
+    location: Theorem 3.15
+    relationship: background
+    note: Gives the earlier finite-field construction for a 25 × 30 grid.
+  - title: On Some Zarankiewicz Numbers and Bipartite Ramsey Numbers for Quadrilateral
+    authors: [Janusz Dybizbański, Tomasz Dzido, Stanisław Radziszowski]
+    id: https://arxiv.org/abs/1303.5475v2
+    type: paper
+    location: Theorem 10
+    relationship: background
+    note: Gives the bounds on the bipartite Ramsey number discussed in the paper.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The theorem proves the existence of a colouring with the stated property.
+    Its witness is the table in Colouring26.lean. The search, symmetry
+    reduction, non-extendibility of this witness and Ramsey number bounds
+    are outside the formalisation. The general 27 × 27 case remains open here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: [GPT-6.3-Astra]
+      tool_setup: >-
+        Computational search with cyclic blocks, Python verification and
+        Lean 4.35.0 with decide +kernel.
+      prompting_notes: >-
+        Jason Davies directed the search towards 26 × 26 and requested a
+        standalone certificate, a Lean proof and a paper.
+  notes: >-
+    GPT-6.3-Astra helped design and run the search, wrote the Lean proof
+    and drafted the paper. The proof checks the witness without invoking
+    the search code or a SAT solver.
+
+fidelity:
+  divergences: >-
+    The statement agrees with the paper. Lean checks all row pairs directly.
+    The paper uses symmetry to reduce them to 85 representatives.
+
+review:
+  status: self-assessed
+  notes: >-
+    Jason Davies checked and understood the contribution. The Python tests
+    compare the Lean table with the text grid and the paper, reconstruct the
+    grid from the cyclic blocks and check all 105,625 rectangles.
+
+alignment:
+  namespace: Colouring26
+  statements:
+    - source: Theorem on page 2 of Hexagon 2612.01409v1
+      lean: Colouring26.exists_five_colouring
+      module: Colouring26
+      status: proved
+      note: >-
+        Fin 26 indexes each axis and Fin 5 indexes the colours. If the four
+        corner colours agree, the row indices or the column indices coincide.
