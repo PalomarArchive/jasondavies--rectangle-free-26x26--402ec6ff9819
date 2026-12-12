@@ -1,6 +1,7 @@
 """Check the agreement of the representations and the numerical claims."""
 from collections import Counter
 from itertools import combinations
+from math import comb
 from pathlib import Path
 import re
 import unittest
@@ -25,7 +26,7 @@ class Certificate(unittest.TestCase):
         self.assertEqual([row.replace(',', '') for row in rows], GRID)
 
     def test_paper(self):
-        self.assertIn(r'\openin\certificate=colouring26.txt', PAPER)
+        self.assertEqual(re.findall(r'\\gridrow\{([0-4]+)\}', PAPER), GRID)
         keys = re.findall(r'\\key\{(\d)\}\{(\d+)\}', PAPER)
         self.assertEqual(keys, [(k, str(''.join(GRID).count(k))) for k in '01234'])
         samples = re.findall(r'\\sample\{([0-4]+)\}', PAPER)
@@ -63,6 +64,54 @@ class Certificate(unittest.TestCase):
 
     def test_cyclic_construction(self):
         self.assertEqual(board(), GRID)
+
+    def test_agreement_table(self):
+        # Rotate each group by one, including the final group of length two.
+        shift = [4*(i//4) + (i+1) % 4 for i in range(24)] + [25, 24]
+        for i, row in enumerate(GRID):
+            self.assertEqual(row, ''.join(GRID[shift[i]][j] for j in shift))
+
+        # Enumerate the orbits of unordered pairs independently of the formula.
+        remaining = set(combinations(range(26), 2))
+        sizes = Counter()
+        marked = {size: Counter() for size in (4, 2, 1)}
+        while remaining:
+            i, j = min(remaining)
+            orbit = set()
+            while (i, j) not in orbit:
+                orbit.add((i, j))
+                i, j = sorted((shift[i], shift[j]))
+            remaining.difference_update(orbit)
+            sizes[len(orbit)] += 1
+            marked[len(orbit)].update({a for a, b in zip(GRID[i], GRID[j]) if a == b})
+        self.assertEqual(sizes, {4: 78, 2: 6, 1: 1})
+
+        def table_line(label):
+            return next(line for line in PAPER.splitlines() if line.startswith(label))
+
+        def numbers(label):
+            return [int(n) for n in re.findall(r'&\s*(\d+)', table_line(label))]
+
+        for size, name in [(4, 'four'), (2, 'two'), (1, 'one')]:
+            self.assertEqual(numbers('Marked orbits of size ' + name),
+                             [marked[size][k] for k in '01234'])
+        distinct = [sum(s*marked[s][k] for s in sizes) for k in '01234']
+        self.assertEqual(numbers('Distinct pairs'), distinct)
+
+        # Count with multiplicity from columns. The last page uses the same
+        # degree distributions for rows to exclude an extra column.
+        columns = list(zip(*GRID))
+        triples = re.findall(r'\((\d+),(\d+),(\d+)\)', table_line('Columns with'))
+        self.assertEqual(len(triples), 5)
+        totals = []
+        for k, triple in zip('01234', triples):
+            degrees = [column.count(k) for column in columns]
+            self.assertEqual(sorted(degrees), sorted(row.count(k) for row in GRID))
+            self.assertEqual([degrees.count(d) for d in (4, 5, 6)], list(map(int, triple)))
+            self.assertEqual(sum(map(int, triple)), 26)
+            totals.append(sum(comb(d, 2) for d in degrees))
+        self.assertEqual(numbers('Total agreements'), totals)
+        self.assertEqual(totals, distinct)
 
     def test_counts(self):
         for k, expected in enumerate([270, 270, 300, 292, 300]):

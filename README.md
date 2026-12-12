@@ -1,12 +1,14 @@
 # A Rectangle-Free Five-Colouring of the 26 × 26 Grid
 
+**Jason Davies** · [jason@jasondavies.com](mailto:jason@jasondavies.com) · 12 December 2026
+
 [Paper (PDF)](colouring26.pdf) · [LaTeX source](colouring26.tex) · [Grid (text)](colouring26.txt) · [Figure (SVG)](grid26.svg) · [Lean proof](Colouring26.lean)
 
 The grid uses five colours and has **no monochromatic rectangle**. Equivalently,
 it gives an edge-colouring of the complete bipartite graph $K_{26,26}$ with
 no monochromatic $C_4$. This answers the 26 × 26 question discussed by
 [Liu, Chew and Heule](https://arxiv.org/abs/2012.12582). Together with
-[the upper bound of Dybizbański, Dzido and Radziszowski](https://arxiv.org/abs/1303.5475)
+[the upper bound of Dybizbański, Dzido and Radziszowski](https://arxiv.org/abs/1303.5475v2)
 this gives $27 \le b_5(2) \le 28$. The 27 × 27 question remains undecided here.
 
 <p align="center">
@@ -14,7 +16,9 @@ this gives $27 \le b_5(2) \le 28$. The 27 × 27 question remains undecided here.
 </p>
 
 [Figure 1 in the paper](colouring26.pdf) labels each cell with its digit.
-Figure 2 shows the five block-count matrices used in the search.
+The proof uses a symmetry of order four to reduce the 325 pairs of rows
+to 85 representatives. Figure 2 shows the five block-count matrices
+used to find the colouring.
 
 ## Verify the certificate
 
@@ -31,7 +35,8 @@ lean Colouring26.lean
 * [verify26.py](verify26.py) checks the input format and all 105,625 choices
   of two rows and two columns. It accepts another grid as its optional argument.
 * [test26.py](test26.py) checks that the text file, the cyclic construction,
-  the Lean table, and the paper agree. Both scripts use only the Python
+  the Lean table and the paper agree. It recomputes the row-pair orbits
+  and the independent count by columns. Both scripts use only the Python
   standard library.
 * [Colouring26.lean](Colouring26.lean) is a self-contained Lean 4 proof.
   For every row pair and every colour it checks that there is at most one
@@ -42,16 +47,18 @@ lean Colouring26.lean
 
 Run `make check` for all three checks.
 
-## Rebuild and check the figures
+## Rebuild and check the paper
 
-Run `make paper` with Python 3, pdfLaTeX and the TeX packages listed in
-the source. Figure 1 reads `colouring26.txt` directly. The separate SVG
-uses the same grid and the palette defined in the LaTeX source.
+The [LaTeX source](colouring26.tex) includes the full grid, both vector
+figures and the references. Run `pdflatex colouring26.tex` twice to build
+the paper from this file alone. For [Hexagon](https://hexagonmath.org/about),
+upload just `colouring26.tex`.
 
-Run `make check-paper` to check the published PDF against the certificate.
-This uses Poppler’s `pdftotext` and `pdftoppm` to check every printed
-digit and the colour on both sides of it. The Python tests also check the
-block examples and all 180 entries of Figure 2 against the grid.
+`make paper` builds the PDF and regenerates the separate SVG from
+`colouring26.txt` using the paper’s palette. Run `make check-paper` to
+verify the PDF with Python 3 and Poppler (`pdfinfo`, `pdftotext` and
+`pdftoppm`). This checks the byline, the proof tables, every digit and
+colour fill in Figure 1, and all 180 entries of Figure 2.
 
 ## Construct or search
 
